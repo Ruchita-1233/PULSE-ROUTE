@@ -14,7 +14,7 @@ from app.db.database import DATABASE_URL
 router = APIRouter(prefix="/api", tags=["PulseRoute operations"])
 # All PulseRoute operational events and hospital alerts share the PostgreSQL database.
 POSTGRES_DSN = DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1)
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 # Gemini model configured in backend/.env. Older model names that are no longer
 # available to new users are transparently upgraded to the currently recommended model.
