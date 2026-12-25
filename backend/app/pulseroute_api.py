@@ -269,7 +269,7 @@ def ai_chat(body: ChatIn):
         "contents": [
             {"role": "user", "parts": [{"text": "Context: " + json.dumps(body.context, ensure_ascii=False, separators=(",", ":"))[:7000] + "\nQuestion: " + body.message + ("\nRecent chat: " + json.dumps([{"role": m.role, "content": m.content[:500]} for m in body.history[-4:]], ensure_ascii=False, separators=(",", ":")) if body.history else "")}]}
         ],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300, "thinkingConfig": {"thinkingBudget": 0}}
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 300}
     }
     try:
         response = requests.post(
