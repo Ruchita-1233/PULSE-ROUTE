@@ -4,7 +4,7 @@ import{MapContainer,TileLayer,Marker,Polyline,Popup,useMap,useMapEvents}from'rea
 import L from'leaflet';
 import{Activity,Ambulance,ArrowRight,ArrowUpRight,BrainCircuit,Building2,CheckCircle2,Clock3,Crosshair,Download,HeartPulse,History,LayoutDashboard,MapPin,MapPinned,Menu,Navigation,Pause,Play,Plus,RadioTower,RefreshCw,Route,Search,Send,ShieldAlert,ShieldCheck,Siren,Sparkles,TrafficCone,Wifi,Wind,X,Zap}from'lucide-react';
 import'leaflet/dist/leaflet.css';import'./style.css';
-const API=import.meta.env.VITE_API_URL||'http://127.0.0.1:8000';
+const API=import.meta.env.VITE_API_URL||'';;
 const HOSPITALS=[
 {id:'b1',name:'District Hospital Bagalkot',area:'Sector 11, Navanagar, Bagalkot',city:'Bagalkot',lat:16.16567,lon:75.66107,capabilities:'District hospital',verified:'Approximate location derived from District Hospital plus code 5M86+78Q',availability:{status:'NOT CONNECTED',beds:null,icu:null,emergencyAcceptance:'Unconfirmed'}},
 {id:'b2',name:'Hangal Kumareshwara Hospital & Research Centre',area:'Navanagar, Bagalkot',city:'Bagalkot',lat:16.1760,lon:75.6740,capabilities:'Hospital & research centre',verified:'Approximate demo coordinates',availability:{status:'NOT CONNECTED',beds:null,icu:null,emergencyAcceptance:'Unconfirmed'}},
