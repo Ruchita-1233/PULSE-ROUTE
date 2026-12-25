@@ -1,19 +1,21 @@
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load backend/.env before database and Ollama configuration are imported.
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+# Load backend environment variables.
+BASE_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(BASE_DIR / "backend" / ".env")
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from app.db.database import engine, Base
-from app import models as _registered_models  # register ORM tables before create_all
+from app import models as _registered_models
 from app.routers.auth import router as auth_router
 from app.core.dependencies import get_current_user
 from app.models.user import User
-from fastapi import Depends
 from app.routers.ambulance import router as ambulance_router
 from app.routers.hospitals import router as hospitals_router
 from app.routers.routes import router as routes_router
@@ -32,7 +34,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Development CORS: allow the local Vite app to call FastAPI.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -46,7 +47,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
+# Register all existing API routers.
 app.include_router(auth_router)
 app.include_router(ambulance_router)
 app.include_router(hospitals_router)
@@ -60,42 +61,45 @@ app.include_router(emergency_router)
 app.include_router(hospital_directory_router)
 app.include_router(pulseroute_router)
 
-# Create local demo tables automatically; use DATABASE_URL to opt into PostgreSQL.
+# Create database tables.
 Base.metadata.create_all(bind=engine)
-
-
-
-@app.get("/")
-def root():
-    return {
-        "message": "Smart Ambulance Management System API is running"
-    }
-
 
 @app.get("/health")
 def health_check():
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
+        return {"status": "healthy", "database": "connected"}
+    except Exception:
+        return {"status": "unhealthy", "database": "connection failed"}
 
-        return {
-            "status": "healthy",
-            "database": "connected"
-        }
-
-    except Exception as e:
-        return {
-            "status": "unhealthy",
-            "database": "connection failed",
-            "error": str(e)
-        }
 @app.get("/protected")
-def protected_route(
-    current_user: User = Depends(get_current_user)
-):
+def protected_route(current_user: User = Depends(get_current_user)):
     return {
         "message": "You are authenticated",
         "user_id": current_user.id,
         "email": current_user.email,
         "role": current_user.role
     }
+
+# Serve the React frontend built by Vite.
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
+ASSETS_DIR = FRONTEND_DIST / "assets"
+
+if ASSETS_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
+
+@app.get("/{full_path:path}")
+def serve_frontend(full_path: str):
+    requested_file = (FRONTEND_DIST / full_path).resolve()
+
+    # Only serve files contained inside the frontend build directory.
+    if requested_file.is_relative_to(FRONTEND_DIST.resolve()) and requested_file.is_file():
+        return FileResponse(requested_file)
+
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
+
+    return {"message": "PulseRoute frontend build not found. Build the frontend first."}
+
